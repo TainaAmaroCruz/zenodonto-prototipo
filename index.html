@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zenodonto - Protótipo Interativo de Gestão Odontológica</title>
+    <!-- Tailwind CSS para estilização moderna e rápida -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome para ícones limpos -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Google Fonts para estilo limpo (Inter & Poppins) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        h1, h2, h3, h4 {
+            font-family: 'Poppins', sans-serif;
+        }
+        /* Efeito de transição suave de telas */
+        .page-view {
+            display: none;
+        }
+        .page-view.active {
+            display: block;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 flex h-screen overflow-hidden text-slate-800">
+
+    <!-- BARRA LATERAL (SIDEBAR DE NAVEGAÇÃO) -->
+    <aside class="w-64 bg-slate-900 text-slate-100 flex flex-col justify-between shadow-xl">
+        <div>
+            <!-- Header da Sidebar -->
+            <div class="p-6 border-b border-slate-800 flex items-center space-x-3">
+                <div class="h-10 w-10 rounded-xl bg-teal-500 flex items-center justify-center text-slate-900 font-bold text-xl shadow-lg shadow-teal-500/20">
+                    <i class="fa-solid fa-tooth"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg font-bold leading-none text-white tracking-wide">Zenodonto</h1>
+                    <span class="text-xs text-teal-400 font-medium">Clínica Sorriso Clean</span>
+                </div>
+            </div>
+
+            <!-- Links de Navegação -->
+            <nav class="mt-6 px-4 space-y-1">
+                <button onclick="switchView('dashboard')" id="nav-dashboard" class="nav-btn w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-sm font-medium transition-all bg-teal-500 text-slate-900 shadow-md shadow-teal-500/10">
+                    <i class="fa-solid fa-chart-line text-lg"></i>
+                    <span>Dashboard</span>
+                </button>
+                <button onclick="switchView('agenda')" id="nav-agenda" class="nav-btn w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-sm font-medium text-slate-400 hover:bg-slate-800 hover:text-white transition-all">
+                    <i class="fa-solid fa-calendar-days text-lg"></i>
+                    <span>Agenda de Consultas</span>
+                </button>
+                <button onclick="switchView('pacientes')" id="nav-pacientes" class="nav-btn w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-sm font-medium text-slate-400 hover:bg-slate-800 hover:text-white transition-all">
+                    <i class="fa-solid fa-user-injured text-lg"></i>
+                    <span>Prontuários e Pacientes</span>
+                </button>
+                <button onclick="switchView('financeiro')" id="nav-financeiro" class="nav-btn w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-sm font-medium text-slate-400 hover:bg-slate-800 hover:text-white transition-all">
+                    <i class="fa-solid fa-brazilian-real-sign text-lg"></i>
+                    <span>Gestão Financeira</span>
+                </button>
+            </nav>
+        </div>
+
+        <!-- Rodapé do Usuário na Sidebar -->
+        <div class="p-4 border-t border-slate-800">
+            <div class="flex items-center space-x-3">
+                <div class="h-10 w-10 rounded-full bg-slate-700 flex items-center justify-center font-bold text-teal-400 border border-slate-600">
+                    HP
+                </div>
+                <div class="overflow-hidden">
+                    <p class="text-sm font-semibold text-white truncate">Dr. Hélinton Pagel</p>
+                    <p class="text-xs text-slate-500 truncate">CRO-RS 12345</p>
+                </div>
+            </div>
+            <button class="mt-4 w-full bg-slate-800 hover:bg-slate-700 text-slate-300 py-2 rounded-lg text-xs transition-colors border border-slate-700">
+                <i class="fa-solid fa-right-from-bracket mr-2"></i>Sair do Sistema
+            </button>
+        </div>
+    </aside>
+
+    <!-- ÁREA PRINCIPAL DE CONTEÚDO -->
+    <main class="flex-1 flex flex-col min-w-0 overflow-hidden">
+        
+        <!-- TOPBAR -->
+        <header class="h-16 bg-white border-b border-slate-200 px-8 flex items-center justify-between flex-shrink-0 z-10">
+            <div class="flex items-center space-x-4">
+                <h2 id="header-title" class="text-xl font-bold text-slate-800">Visão Geral</h2>
+                <span class="text-xs px-2 py-1 bg-teal-50 text-teal-700 rounded-full font-semibold border border-teal-200">Protótipo Funcional v1.2</span>
+            </div>
+            
+            <div class="flex items-center space-x-4">
+                <!-- Atalho Novo Agendamento -->
+                <button onclick="openAppointmentModal()" class="bg-teal-600 hover:bg-teal-700 text-white font-medium px-4 py-2 rounded-lg text-sm transition-all flex items-center space-x-2 shadow-md shadow-teal-600/10">
+                    <i class="fa-solid fa-plus text-xs"></i>
+                    <span>Novo Agendamento</span>
+                </button>
+                <div class="h-8 w-px bg-slate-200"></div>
+                <button class="text-slate-400 hover:text-slate-600 relative">
+                    <i class="fa-regular fa-bell text-xl"></i>
+                    <span class="absolute top-0 right-0 h-2 w-2 bg-red-500 rounded-full"></span>
+                </button>
+            </div>
+        </header>
+
+        <!-- CONTEÚDO DAS TELAS -->
+        <div class="flex-1 overflow-y-auto p-8 relative">
+
+            <!-- ================== TELA 1: DASHBOARD ================== -->
+            <section id="view-dashboard" class="page-view active space-y-8">
+                <!-- Grid de Cards de Estatísticas -->
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+                    <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm flex items-center space-x-4">
+                        <div class="p-4 bg-teal-50 text-teal-600 rounded-xl"><i class="fa-regular fa-calendar-check text-2xl"></i></div>
+                        <div>
+                            <p class="text-xs text-slate-400 font-semibold uppercase tracking-wider">Consultas Hoje</p>
+                            <h3 class="text-2xl font-bold text-slate-800" id="dash-appt-count">5</h3>
+                        </div>
+                    </div>
+                    <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm flex items-center space-x-4">
+                        <div class="p-4 bg-blue-50 text-blue-600 rounded-xl"><i class="fa-solid fa-users text-2xl"></i></div>
+                        <div>
+                            <p class="text-xs text-slate-400 font-semibold uppercase tracking-wider">Pacientes Ativos</p>
+                            <h3 class="text-2xl font-bold text-slate-800" id="dash-patient-count">142</h3>
+                        </div>
+                    </div>
+                    <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm flex items-center space-x-4">
+                        <div class="p-4 bg-emerald-50 text-emerald-600 rounded-xl"><i class="fa-solid fa-wallet text-2xl"></i></div>
+                        <div>
+                            <p class="text-xs text-slate-400 font-semibold uppercase tracking-wider">Faturamento Mês</p>
+                            <h3 class="text-2xl font-bold text-slate-800">R$ 18.450,00</h3>
+                        </div>
+                    </div>
+                    <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm flex items-center space-x-4">
+                        <div class="p-4 bg-amber-50 text-amber-600 rounded-xl"><i class="fa-solid fa-percent text-2xl"></i></div>
+                        <div>
+                            <p class="text-xs text-slate-400 font-semibold uppercase tracking-wider">Taxa de Presença</p>
+                            <h3 class="text-2xl font-bold text-slate-800">92%</h3>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Duas colunas do dashboard -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                    <!-- Esquerda: Agenda do Dia -->
+                    <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-100 shadow-sm p-6 space-y-4">
+                        <div class="flex items-center justify-between">
+                            <h3 class="font-bold text-slate-800 text-lg">Próximos Atendimentos</h3>
+                            <button onclick="switchView('agenda')" class="text-xs text-teal-600 font-semibold hover:underline">Ver agenda completa &rarr;</button>
+                        </div>
+                        
+                        <!-- Lista de Atendimentos Dinâmicos -->
+                        <div id="dashboard-appointment-list" class="divide-y divide-slate-100">
+                            <!-- Injetado por Javascript -->
+                        </div>
+                    </div>
+
+                    <!-- Direita: Ações Rápidas & Dica de Gestão -->
+                    <div class="space-y-6">
+                        <div class="bg-gradient-to-br from-teal-500 to-emerald-600 rounded-2xl text-white p-6 shadow-md">
+                            <h3 class="font-bold text-lg mb-2">Seja bem-vindo, Dr. Hélinton</h3>
+                            <p class="text-sm opacity-90 leading-relaxed mb-4">Você eliminou 4 quilos de papelada e economizou cerca de 3.5 horas de preenchimento burocrático nesta semana usando o Zenodonto.</p>
+                            <div class="bg-white/10 p-3 rounded-lg text-xs flex items-center space-x-2">
+                                <i class="fa-solid fa-lightbulb text-amber-300"></i>
+                                <span><strong>Dica:</strong> Confirmações de WhatsApp automáticas reduziram faltas de pacientes em 72%!</span>
+                            </div>
+                        </div>
+
+                        <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-6">
+                            <h3 class="font-bold text-slate-800 text-md mb-4">Acesso Rápido</h3>
+                            <div class="grid grid-cols-2 gap-3">
+                                <button onclick="openAppointmentModal()" class="p-3 bg-slate-50 hover:bg-slate-100 transition-colors text-slate-700 text-xs font-semibold rounded-xl flex flex-col items-center justify-center space-y-2 border border-slate-100">
+                                    <i class="fa-solid fa-calendar-plus text-lg text-teal-600"></i>
+                                    <span>Agendar Consultas</span>
+                                </button>
+                                <button onclick="switchView('pacientes')" class="p-3 bg-slate-50 hover:bg-slate-100 transition-colors text-slate-700 text-xs font-semibold rounded-xl flex flex-col items-center justify-center space-y-2 border border-slate-100">
+                                    <i class="fa-solid fa-clipboard-user text-lg text-blue-600"></i>
+                                    <span>Ver Pacientes</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================== TELA 2: AGENDA DE CONSULTAS ================== -->
+            <section id="view-agenda" class="page-view space-y-6">
+                <!-- Cabeçalho da Agenda -->
+                <div class="bg-white p-4 rounded-xl border border-slate-100 shadow-sm flex items-center justify-between">
+                    <div class="flex items-center space-x-4">
+                        <button class="p-2 hover:bg-slate-100 rounded-lg text-slate-600"><i class="fa-solid fa-chevron-left"></i></button>
+                        <h3 class="font-bold text-lg text-slate-800">Semana: 25 a 30 de Junho, 2026</h3>
+                        <button class="p-2 hover:bg-slate-100 rounded-lg text-slate-600"><i class="fa-solid fa-chevron-right"></i></button>
+                    </div>
+                    <div class="flex bg-slate-100 p-1 rounded-lg">
+                        <button class="px-4 py-1.5 text-xs font-semibold text-slate-600 hover:text-slate-900">Dia</button>
+                        <button class="px-4 py-1.5 bg-white shadow-sm text-xs font-bold text-slate-800 rounded-md">Semana</button>
+                        <button class="px-4 py-1.5 text-xs font-semibold text-slate-600 hover:text-slate-900">Mês</button>
+                    </div>
+                </div>
+
+                <!-- Corpo da Agenda (Semana Simulada) -->
+                <div class="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
+                    <div class="grid grid-cols-6 border-b border-slate-100 bg-slate-50/50 text-center font-semibold text-slate-500 text-xs py-3">
+                        <div class="border-r border-slate-100">Horário</div>
+                        <div class="border-r border-slate-100">Segunda (25)</div>
+                        <div class="border-r border-slate-100">Terça (26)</div>
+                        <div class="border-r border-slate-100">Quarta (27)</div>
+                        <div class="border-r border-slate-100">Quinta (28)</div>
+                        <div>Sexta (29)</div>
+                    </div>
+
+                    <div class="grid grid-cols-6 text-sm text-slate-700 min-h-[450px]">
+                        <!-- Horários Coluna -->
+                        <div class="grid grid-rows-5 border-r border-slate-100 bg-slate-50/20 text-slate-400 font-semibold text-xs text-center items-center py-2 divide-y divide-slate-100">
+                            <div>09:00</div>
+                            <div>10:30</div>
+                            <div>14:00</div>
+                            <div>15:30</div>
+                            <div>17:00</div>
+                        </div>
+
+                        <!-- Segunda -->
+                        <div class="grid grid-rows-5 border-r border-slate-100 p-2 space-y-1 relative" id="col-day-1">
+                            <div class="bg-emerald-50 border border-emerald-200 text-emerald-800 p-2 rounded-lg text-xs leading-snug">
+                                <strong class="block">Ana Santos</strong> Restauração (09:00)
+                            </div>
+                            <div class="border border-dashed border-slate-200 rounded-lg flex items-center justify-center text-slate-300 text-xs">Vazio</div>
+                            <div class="bg-blue-50 border border-blue-200 text-blue-800 p-2 rounded-lg text-xs leading-snug">
+                                <strong class="block">Bruno Lima</strong> Profilaxia (14:00)
+                            </div>
+                            <div class="border border-dashed border-slate-200 rounded-lg flex items-center justify-center text-slate-300 text-xs">Vazio</div>
+                            <div class="border border-dashed border-slate-200 rounded-lg flex items-center justify-center text-slate-300 text-xs">Vazio</div>
+                        </div>
+
+                        <!-- Terça -->
+                        <div class="grid grid-rows-5 border-r border-slate-100 p-2 space-y-1" id="col-day-2">
+                            <div class="border border-dashed border-slate-200 rounded-lg flex items-center justify-center text-slate-300 text-xs">Vazio</div>
+                            <div class="bg-emerald-50 border border-emerald-200 text-emerald-800 p-2 rounded-lg text-xs leading-snug">
+                                <strong class="block">Carlos Souza</strong> Extração (10:30)
+                            </div>
+                            <div class="border border-dashed border-slate-200 rounded-lg flex items-center justify-center text-slate-300 text-xs">Vazio</div>
+                            <div class="border border-dashed border-slate-200 rounded-lg flex items-center justify-center text-slate-300 text-xs">Vazio</div>
+                            <div class="bg-purple-50 border border-purple-200 text-purple-800 p-2 rounded-lg text-xs leading-snug">
+                                <strong class="block">Diana Reis</strong> Avaliação (17:00)
+                            </div>
+                        </div>
+
+                        <!-- Quarta -->
+                        <div class="grid grid-rows-5 border-r border-slate-100 p-2 space-y-1" id="col-day-3">
+                            <div class="border border-dashed border-slate-200 rounded-lg flex items-center justify-center text-slate-300 text-xs">Vazio</div>
+                            <div class="border border-dashed border-slate-200 rounded-lg flex items-center justify-center text-slate-300 text-xs">Vazio</div>
+                            <div class="bg-emerald-50 border border-emerald-200 text-emerald-800 p-2 rounded-lg text-xs leading-snug">
+                                <strong class="block">Estevão Cruz</strong> Endodontia (14:00)
+                            </div>
+                            <div class="border border-dashed border-slate-200 rounded-lg flex items-center justify-center text-slate-300 text-xs">Vazio</div>
+                            <div class="border border-dashed border-slate-200 rounded-lg flex items-center justify-center text-slate-300 text-xs">Vazio</div>
+                        </div>
+
+                        <!-- Quinta -->
+                        <div class="grid grid-rows-5 border-r border-slate-100 p-2 space-y-1" id="col-day-4">
+                            <div class="bg-blue-50 border border-blue-200 text-blue-800 p-2 rounded-lg text-xs leading-snug">
+                                <strong class="block">Ana Santos</strong> Retorno (09:00)
+                            </div>
+                            <div class="border border-dashed border-slate-200 rounded-lg flex items-center justify-center text-slate-300 text-xs">Vazio</div>
+                            <div class="border border-dashed border-slate-200 rounded-lg flex items-center justify-center text-slate-300 text-xs">Vazio</div>
+                            <div class="border border-dashed border-slate-200 rounded-lg flex items-center justify-center text-slate-300 text-xs">Vazio</div>
+                            <div class="border border-dashed border-slate-200 rounded-lg flex items-center justify-center text-slate-300 text-xs">Vazio</div>
+                        </div>
+
+                        <!-- Sexta -->
+                        <div class="grid grid-rows-5 p-2 space-y-1" id="col-day-5">
+                            <div class="border border-dashed border-slate-200 rounded-lg flex items-center justify-center text-slate-300 text-xs">Vazio</div>
+                            <div class="border border-dashed border-slate-200 rounded-lg flex items-center justify-center text-slate-300 text-xs">Vazio</div>
+                            <div class="border border-dashed border-slate-200 rounded-lg flex items-center justify-center text-slate-300 text-xs">Vazio</div>
+                            <div class="bg-purple-50 border border-purple-200 text-purple-800 p-2 rounded-lg text-xs leading-snug">
+                                <strong class="block">Fábio Lima</strong> Ajuste Orto (15:30)
+                            </div>
+                            <div class="border border-dashed border-slate-200 rounded-lg flex items-center justify-center text-slate-300 text-xs">Vazio</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================== TELA 3: PRONTUÁRIOS E PACIENTES ================== -->
+            <section id="view-pacientes" class="page-view space-y-6">
+                <!-- Visão de Lista de Pacientes -->
+                <div id="pacientes-list-subview" class="space-y-4">
+                    <div class="flex items-center justify-between">
+                        <div class="relative w-80">
+                            <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
+                                <i class="fa-solid fa-magnifying-glass"></i>
+                            </span>
+                            <input type="text" onkeyup="searchPatients(this.value)" placeholder="Pesquisar paciente por nome..." class="w-full bg-white border border-slate-200 pl-10 pr-4 py-2 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-teal-500">
+                        </div>
+                        <button onclick="alert('Funcionalidade de cadastrar novo paciente')" class="bg-teal-600 hover:bg-teal-700 text-white text-sm px-4 py-2 rounded-xl flex items-center space-x-2">
+                            <i class="fa-solid fa-user-plus"></i>
+                            <span>Cadastrar Novo Paciente</span>
+                        </button>
+                    </div>
+
+                    <div class="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
+                        <table class="w-full text-left text-sm text-slate-700">
+                            <thead class="bg-slate-50 text-slate-500 uppercase text-[10px] font-bold tracking-wider">
+                                <tr>
+                                    <th class="px-6 py-4">Nome do Paciente</th>
+                                    <th class="px-6 py-4">Telefone</th>
+                                    <th class="px-6 py-4">Último Atendimento</th>
+                                    <th class="px-6 py-4">Próximo Agendamento</th>
+                                    <th class="px-6 py-4 text-center">Prontuário</th>
+                                </tr>
+                            </thead>
+                            <tbody id="patients-table-body" class="divide-y divide-slate-100">
+                                <!-- Preenchido dinamicamente por JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- SUBTELA: Ficha Clínica do Paciente Selecionado -->
+                <div id="paciente-ficha-subview" class="hidden space-y-6">
+                    <div class="flex items-center justify-between border-b border-slate-200 pb-4">
+                        <div class="flex items-center space-x-4">
+                            <button onclick="backToPatientsList()" class="p-2 bg-white border border-slate-200 rounded-xl hover:bg-slate-50 text-slate-600">
+                                <i class="fa-solid fa-arrow-left"></i>
+                            </button>
+                            <div>
+                                <h3 id="ficha-nome" class="text-2xl font-bold text-slate-800">Ana Santos</h3>
+                                <p class="text-xs text-slate-400 font-medium">Convênio: Particular | Cadastro em: 10/01/2026</p>
+                            </div>
+                        </div>
+                        <div class="flex space-x-3">
+                            <span class="px-3 py-1.5 bg-emerald-50 text-emerald-700 rounded-xl text-xs font-semibold border border-emerald-100 flex items-center space-x-1">
+                                <span class="h-2 w-2 rounded-full bg-emerald-500"></span>
+                                <span>Sem débitos pendentes</span>
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Ficha Layout Divisores -->
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                        <!-- Esquerda: Odontograma e Anamnese -->
+                        <div class="lg:col-span-2 space-y-6">
+                            <!-- ODONTOGRAMA INTERATIVO -->
+                            <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm space-y-4">
+                                <div class="flex items-center justify-between">
+                                    <div>
+                                        <h4 class="font-bold text-slate-800 text-base">Odontograma Interativo</h4>
+                                        <p class="text-xs text-slate-400">Clique em qualquer dente para atualizar o status clínico na hora.</p>
+                                    </div>
+                                    <div class="flex space-x-3 text-[10px]">
+                                        <span class="flex items-center space-x-1"><span class="h-2 w-2 rounded-full bg-emerald-500"></span><span>Saudável</span></span>
+                                        <span class="flex items-center space-x-1"><span class="h-2 w-2 rounded-full bg-amber-500"></span><span>Requer Tratam.</span></span>
+                                        <span class="flex items-center space-x-1"><span class="h-2 w-2 rounded-full bg-teal-500"></span><span>Tratado</span></span>
+                                        <span class="flex items-center space-x-1"><span class="h-2 w-2 rounded-full bg-slate-300"></span><span>Ausente</span></span>
+                                    </div>
+                                </div>
+
+                                <!-- Arcada Superior -->
+                                <div class="space-y-4 pt-4">
+                                    <p class="text-center font-bold text-[10px] text-slate-400 uppercase tracking-wider">Arcada Superior</p>
+                                    <div class="grid grid-cols-8 gap-2 text-center" id="upper-arch">
+                                        <!-- Gerado por JS (11 ao 18, 21 ao 28) -->
+                                    </div>
+                                </div>
+
+                                <!-- Arcada Inferior -->
+                                <div class="space-y-4 pt-4 border-t border-slate-100">
+                                    <p class="text-center font-bold text-[10px] text-slate-400 uppercase tracking-wider">Arcada Inferior</p>
+                                    <div class="grid grid-cols-8 gap-2 text-center" id="lower-arch">
+                                        <!-- Gerado por JS (31 ao 38, 41 ao 48) -->
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Anamnese Básica -->
+                            <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm space-y-4">
+                                <h4 class="font-bold text-slate-800 text-base">Anamnese de Admissão</h4>
+                                <div class="grid grid-cols-2 gap-4 text-xs">
+                                    <div class="p-3 bg-slate-50 rounded-xl space-y-1">
+                                        <p class="text-slate-400 font-medium">Alergias conhecidas</p>
+                                        <p class="font-semibold text-slate-700">Alergia à Penicilina</p>
+                                    </div>
+                                    <div class="p-3 bg-slate-50 rounded-xl space-y-1">
+                                        <p class="text-slate-400 font-medium">Doenças sistêmicas</p>
+                                        <p class="font-semibold text-slate-700">Hipertensão controlada</p>
+                                    </div>
+                                    <div class="p-3 bg-slate-50 rounded-xl space-y-1">
+                                        <p class="text-slate-400 font-medium">Fuma / Bebe?</p>
+                                        <p class="font-semibold text-slate-700">Não fumante</p>
+                                    </div>
+                                    <div class="p-3 bg-slate-50 rounded-xl space-y-1">
+                                        <p class="text-slate-400 font-medium">Uso de medicamentos contínuos</p>
+                                        <p class="font-semibold text-slate-700">Losartana 50mg</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Direita: Histórico de Evoluções Clínicas -->
+                        <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm flex flex-col h-[580px]">
+                            <h4 class="font-bold text-slate-800 text-base mb-4">Evoluções e Tratamentos</h4>
+                            
+                            <!-- Nova Evolução -->
+                            <div class="mb-4">
+                                <label class="block text-xs font-semibold text-slate-500 mb-1">Adicionar evolução clínica</label>
+                                <div class="relative">
+                                    <textarea id="evolution-text" placeholder="Descreva os procedimentos executados nesta sessão..." class="w-full bg-slate-50 border border-slate-200 p-3 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-teal-500 h-24 resize-none"></textarea>
+                                </div>
+                                <button onclick="saveEvolution()" class="mt-2 w-full bg-teal-600 hover:bg-teal-700 text-white font-semibold py-2 rounded-xl text-xs transition-colors">
+                                    Registrar Atendimento
+                                </button>
+                            </div>
+
+                            <!-- Linha do Tempo das Evoluções -->
+                            <div class="flex-1 overflow-y-auto space-y-4 pr-1" id="evolutions-timeline">
+                                <!-- Injetado dinamicamente -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================== TELA 4: GESTÃO FINANCEIRA ================== -->
+            <section id="view-financeiro" class="page-view space-y-6">
+                <!-- Caixa e Balanço -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm">
+                        <p class="text-xs text-slate-400 font-semibold uppercase tracking-wider">Entradas do Mês</p>
+                        <h3 class="text-3xl font-bold text-emerald-600">R$ 21.650,00</h3>
+                        <p class="text-[10px] text-slate-400 mt-2">Faturamento real depositado via PIX/Cartão</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm">
+                        <p class="text-xs text-slate-400 font-semibold uppercase tracking-wider">Saídas e Custos</p>
+                        <h3 class="text-3xl font-bold text-red-600">R$ 3.200,00</h3>
+                        <p class="text-[10px] text-slate-400 mt-2">Custos operacionais e laboratoriais</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm bg-gradient-to-tr from-slate-900 to-slate-800 text-white">
+                        <p class="text-xs text-teal-400 font-semibold uppercase tracking-wider">Saldo Líquido Caixa</p>
+                        <h3 class="text-3xl font-bold">R$ 18.450,00</h3>
+                        <p class="text-[10px] text-slate-400 mt-2">Margem operacional líquida de 85%</p>
+                    </div>
+                </div>
+
+                <!-- Ledger de Transações -->
+                <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-6 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-bold text-slate-800 text-lg">Histórico do Fluxo de Caixa</h3>
+                        <div class="flex space-x-2">
+                            <button onclick="addMockTransaction('receita')" class="px-3 py-1.5 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 transition-colors border border-emerald-200 text-xs font-semibold rounded-lg flex items-center space-x-1">
+                                <i class="fa-solid fa-plus"></i><span>Inserir Receita</span>
+                            </button>
+                            <button onclick="addMockTransaction('despesa')" class="px-3 py-1.5 bg-red-50 text-red-700 hover:bg-red-100 transition-colors border border-red-200 text-xs font-semibold rounded-lg flex items-center space-x-1">
+                                <i class="fa-solid fa-minus"></i><span>Inserir Despesa</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Tabela Financeira -->
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-sm text-slate-700">
+                            <thead class="bg-slate-50 text-slate-500 uppercase text-[10px] font-bold tracking-wider">
+                                <tr>
+                                    <th class="px-6 py-3">Data</th>
+                                    <th class="px-6 py-3">Descrição / Lançamento</th>
+                                    <th class="px-6 py-3">Categoria</th>
+                                    <th class="px-6 py-3 text-center">Tipo</th>
+                                    <th class="px-6 py-3 text-right">Valor</th>
+                                </tr>
+                            </thead>
+                            <tbody id="financial-ledger-body" class="divide-y divide-slate-100">
+                                <!-- Injetado dinamicamente -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- MODAL DE NOVO AGENDAMENTO (INTEGRADO) -->
+    <div id="appointment-modal" class="hidden fixed inset-0 bg-slate-900/60 flex items-center justify-center z-50 transition-all p-4">
+        <div class="bg-white rounded-2xl shadow-xl w-full max-w-md p-6 relative">
+            <button onclick="closeAppointmentModal()" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+            <h3 class="text-lg font-bold text-slate-800 mb-4"><i class="fa-regular fa-calendar-plus text-teal-600 mr-2"></i>Novo Agendamento</h3>
+            
+            <form onsubmit="submitAppointmentForm(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-500 mb-1">Paciente</label>
+                    <select id="form-patient" required class="w-full bg-slate-50 border border-slate-200 p-2.5 rounded-xl text-xs focus:ring-2 focus:ring-teal-500 focus:outline-none">
+                        <!-- Preenchido via JS -->
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-500 mb-1">Procedimento</label>
+                    <input type="text" id="form-procedure" placeholder="Ex: Avaliação Clinica, Restauração, Orto..." required class="w-full bg-slate-50 border border-slate-200 p-2.5 rounded-xl text-xs focus:ring-2 focus:ring-teal-500 focus:outline-none">
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 mb-1">Dia da Semana</label>
+                        <select id="form-day" class="w-full bg-slate-50 border border-slate-200 p-2.5 rounded-xl text-xs focus:ring-2 focus:ring-teal-500 focus:outline-none">
+                            <option value="col-day-1">Segunda-feira</option>
+                            <option value="col-day-2">Terça-feira</option>
+                            <option value="col-day-3">Quarta-feira</option>
+                            <option value="col-day-4">Quinta-feira</option>
+                            <option value="col-day-5">Sexta-feira</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 mb-1">Horário</label>
+                        <select id="form-time" class="w-full bg-slate-50 border border-slate-200 p-2.5 rounded-xl text-xs focus:ring-2 focus:ring-teal-500 focus:outline-none">
+                            <option value="09:00">09:00</option>
+                            <option value="10:30">10:30</option>
+                            <option value="14:00">14:00</option>
+                            <option value="15:30">15:30</option>
+                            <option value="17:00">17:00</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="pt-4 flex space-x-3">
+                    <button type="button" onclick="closeAppointmentModal()" class="w-1/2 bg-slate-100 hover:bg-slate-200 text-slate-700 py-2.5 rounded-xl font-semibold text-xs transition-colors">
+                        Cancelar
+                    </button>
+                    <button type="submit" class="w-1/2 bg-teal-600 hover:bg-teal-700 text-white py-2.5 rounded-xl font-semibold text-xs transition-colors shadow-lg shadow-teal-600/15">
+                        Agendar Consulta
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT DE SUPORTE DO PROTÓTIPO -->
+    <script>
+        // BANCO DE DADOS EM MEMÓRIA LOCAL (MOCK DATA)
+        const STATE = {
+            patients: [
+                { id: 1, nome: "Ana Santos", telefone: "(54) 99123-4567", cro: "", ultimoAtend: "22/06/2026", proxAtend: "28/06/2026", evolutions: [
+                    { data: "22/06/2026", profissional: "Dr. Hélinton", texto: "Profilaxia completa realizada e polimento coronário. Aplicação tópica de flúor. Paciente com boa higiene bucal, ausência de lesões de cárie ativas." },
+                    { data: "10/05/2026", profissional: "Dr. Hélinton", texto: "Paciente relatou incômodo na região pós-inferior. Exame clínico revelou cárie no elemento 36. Realizada a remoção de tecido cariado e restauração em resina composta fotopolimerizável." }
+                ], teeth: {} },
+                { id: 2, nome: "Bruno Lima", telefone: "(54) 99234-5678", cro: "", ultimoAtend: "15/06/2026", proxAtend: "25/06/2026", evolutions: [
+                    { data: "15/06/2026", profissional: "Dr. Hélinton", texto: "Sessão de raspagem supragengival de arcada superior e inferior para tratamento periodontal." }
+                ], teeth: {} },
+                { id: 3, nome: "Carlos Souza", telefone: "(54) 99345-6789", cro: "", ultimoAtend: "20/06/2026", proxAtend: "26/06/2026", evolutions: [
+                    { data: "20/06/2026", profissional: "Dr. Hélinton", texto: "Exodontia do elemento 18. Sem intercorrências. Prescrição de Amoxicilina e Ibuprofeno." }
+                ], teeth: {} },
+                { id: 4, nome: "Diana Reis", telefone: "(54) 98111-2222", cro: "", ultimoAtend: "12/06/2026", proxAtend: "26/06/2026", evolutions: [], teeth: {} },
+                { id: 5, nome: "Estevão Cruz", telefone: "(54) 98222-3333", cro: "", ultimoAtend: "01/06/2026", proxAtend: "27/06/2026", evolutions: [], teeth: {} },
+                { id: 6, nome: "Fábio Lima", telefone: "(54) 98333-4444", cro: "", ultimoAtend: "28/05/2026", proxAtend: "29/06/2026", evolutions: [], teeth: {} }
+            ],
+            appointments: [
+                { id: 101, paciente: "Ana Santos", hora: "09:00", procedimento: "Ajuste Orto", status: "CONFIRMADO" },
+                { id: 102, paciente: "Bruno Lima", hora: "14:00", procedimento: "Profilaxia", status: "ATENDIDO" },
+                { id: 103, paciente: "Carlos Souza", hora: "10:30", procedimento: "Exodontia", status: "CONFIRMADO" },
+                { id: 104, paciente: "Diana Reis", hora: "17:00", procedimento: "Avaliação Clinica", status: "PENDENTE" }
+            ],
+            financialLedger: [
+                { data: "25/06/2026", descricao: "Restauracao Elemento 36 - Ana Santos", categoria: "Serviço Odonto", tipo: "RECEITA", valor: 250.00 },
+                { data: "25/06/2026", descricao: "Compra de Luvas e Máscaras (Dental Speed)", categoria: "Insumos Médicos", tipo: "DESPESA", valor: 180.00 },
+                { data: "24/06/2026", descricao: "Exodontia Elemento 18 - Carlos Souza", categoria: "Serviço Odonto", tipo: "RECEITA", valor: 450.00 },
+                { data: "23/06/2026", descricao: "Manutenção Mensal Compressor", categoria: "Manutenção", tipo: "DESPESA", valor: 220.00 },
+                { data: "22/06/2026", descricao: "Orçamento Ortodontia Pago - Fábio Lima", categoria: "Tratamento Completo", tipo: "RECEITA", valor: 1500.00 }
+            ],
+            selectedPatientId: null
+        };
+
+        // INICIALIZAÇÃO DE DADOS
+        function initApp() {
+            // Inicializar dentes de pacientes com 'SAUDAVEL'
+            STATE.patients.forEach(pat => {
+                const uppers = [11,12,13,14,15,16,17,18,21,22,23,24,25,26,27,28];
+                const lowers = [31,32,33,34,35,36,37,38,41,42,43,44,45,46,47,48];
+                uppers.concat(lowers).forEach(t => {
+                    pat.teeth[t] = 'SAUDAVEL';
+                });
+            });
+
+            renderDashboardAppts();
+            renderPatientsTable();
+            renderFinancialLedger();
+            populateFormPatients();
+        }
+
+        // CONTROLADOR DE NAVEGAÇÃO DE ROTAS (SPA)
+        function switchView(viewId) {
+            // Esconder todas as telas
+            document.querySelectorAll('.page-view').forEach(view => {
+                view.classList.remove('active');
+            });
+            // Remover destaque de botões da barra lateral
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.className = "nav-btn w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-sm font-medium text-slate-400 hover:bg-slate-800 hover:text-white transition-all";
+            });
+
+            // Ativar tela correta
+            document.getElementById(`view-${viewId}`).classList.add('active');
+            // Destacar o botão correto
+            const activeBtn = document.getElementById(`nav-${viewId}`);
+            if (activeBtn) {
+                activeBtn.className = "nav-btn w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-sm font-medium transition-all bg-teal-500 text-slate-900 shadow-md shadow-teal-500/10";
+            }
+
+            // Atualizar título da Topbar
+            const titles = {
+                dashboard: "Visão Geral",
+                agenda: "Agenda de Consultas",
+                pacientes: "Prontuários de Pacientes",
+                financeiro: "Balanço Financeiro"
+            };
+            document.getElementById('header-title').innerText = titles[viewId] || "Zenodonto";
+
+            // Se for pacientes, retornar para lista se tiver algum selecionado
+            if (viewId === 'pacientes') {
+                backToPatientsList();
+            }
+        }
+
+        // RENDERS DE COMPONENTES
+        function renderDashboardAppts() {
+            const listEl = document.getElementById('dashboard-appointment-list');
+            listEl.innerHTML = '';
+            
+            STATE.appointments.forEach(app => {
+                let badgeClass = 'bg-amber-50 text-amber-700 border-amber-200';
+                if(app.status === 'CONFIRMADO') badgeClass = 'bg-teal-50 text-teal-700 border-teal-200';
+                if(app.status === 'ATENDIDO') badgeClass = 'bg-slate-100 text-slate-600 border-slate-200';
+
+                listEl.innerHTML += `
+                    <div class="flex items-center justify-between py-3.5">
+                        <div class="flex items-center space-x-3">
+                            <div class="text-xs font-bold text-slate-500 bg-slate-100 px-2.5 py-1.5 rounded-lg">${app.hora}</div>
+                            <div>
+                                <h4 class="font-bold text-xs text-slate-800">${app.paciente}</h4>
+                                <p class="text-[10px] text-slate-400 font-medium">${app.procedimento}</p>
+                            </div>
+                        </div>
+                        <span class="text-[10px] px-2 py-1 rounded-full font-bold border ${badgeClass}">${app.status}</span>
+                    </div>
+                `;
+            });
+
+            document.getElementById('dash-appt-count').innerText = STATE.appointments.length;
+            document.getElementById('dash-patient-count').innerText = STATE.patients.length;
+        }
+
+        function renderPatientsTable(list = STATE.patients) {
+            const tbody = document.getElementById('patients-table-body');
+            tbody.innerHTML = '';
+
+            list.forEach(p => {
+                tbody.innerHTML += `
+                    <tr class="hover:bg-slate-50/50 transition-colors">
+                        <td class="px-6 py-4 font-bold text-xs text-slate-800 flex items-center space-x-2">
+                            <div class="h-7 w-7 rounded-full bg-slate-100 flex items-center justify-center font-bold text-slate-600 text-[10px]">${p.nome.substring(0,2).toUpperCase()}</div>
+                            <span>${p.nome}</span>
+                        </td>
+                        <td class="px-6 py-4 text-xs text-slate-500 font-medium">${p.telefone}</td>
+                        <td class="px-6 py-4 text-xs text-slate-500">${p.ultimoAtend}</td>
+                        <td class="px-6 py-4 text-xs text-teal-600 font-semibold">${p.proxAtend}</td>
+                        <td class="px-6 py-4 text-center">
+                            <button onclick="openPatientFicha(${p.id})" class="px-3 py-1 bg-slate-100 hover:bg-teal-500 hover:text-white transition-all text-xs font-bold text-slate-700 rounded-lg">
+                                <i class="fa-solid fa-folder-open mr-1"></i>Ver Prontuário
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        function searchPatients(term) {
+            const filtered = STATE.patients.filter(p => p.nome.toLowerCase().includes(term.toLowerCase()));
+            renderPatientsTable(filtered);
+        }
+
+        function renderFinancialLedger() {
+            const tbody = document.getElementById('financial-ledger-body');
+            tbody.innerHTML = '';
+
+            STATE.financialLedger.forEach(item => {
+                const isRec = item.tipo === 'RECEITA';
+                tbody.innerHTML += `
+                    <tr class="hover:bg-slate-50/50 transition-colors">
+                        <td class="px-6 py-3.5 text-xs text-slate-400 font-medium">${item.data}</td>
+                        <td class="px-6 py-3.5 text-xs text-slate-800 font-bold">${item.descricao}</td>
+                        <td class="px-6 py-3.5 text-xs text-slate-500">${item.categoria}</td>
+                        <td class="px-6 py-3.5 text-center">
+                            <span class="text-[9px] font-bold uppercase px-2 py-0.5 rounded-full ${isRec ? 'bg-emerald-50 text-emerald-700 border border-emerald-100' : 'bg-red-50 text-red-700 border border-red-100'}">${item.tipo}</span>
+                        </td>
+                        <td class="px-6 py-3.5 text-xs text-right font-bold ${isRec ? 'text-emerald-600' : 'text-red-500'}">
+                            ${isRec ? '+' : '-'} R$ ${item.valor.toFixed(2)}
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        // HISTÓRICO DE EVOLUÇÕES E ODONTOGRAMA
+        function openPatientFicha(id) {
+            STATE.selectedPatientId = id;
+            const patient = STATE.patients.find(p => p.id === id);
+
+            document.getElementById('ficha-nome').innerText = patient.nome;
+            document.getElementById('pacientes-list-subview').classList.add('hidden');
+            document.getElementById('paciente-ficha-subview').classList.remove('hidden');
+
+            renderEvolutionsTimeline(patient.evolutions);
+            renderOdontogram(patient);
+        }
+
+        function backToPatientsList() {
+            STATE.selectedPatientId = null;
+            document.getElementById('paciente-ficha-subview').classList.add('hidden');
+            document.getElementById('pacientes-list-subview').classList.remove('hidden');
+            renderPatientsTable();
+        }
+
+        function renderEvolutionsTimeline(evs) {
+            const el = document.getElementById('evolutions-timeline');
+            el.innerHTML = '';
+
+            if (evs.length === 0) {
+                el.innerHTML = `<p class="text-xs text-slate-400 text-center py-8">Nenhum atendimento registrado anteriormente.</p>`;
+                return;
+            }
+
+            evs.forEach(ev => {
+                el.innerHTML += `
+                    <div class="border-l-2 border-slate-100 pl-4 relative pb-4">
+                        <div class="absolute -left-[6px] top-1.5 h-2.5 w-2.5 rounded-full bg-teal-500"></div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-[10px] font-bold text-slate-400">${ev.data}</span>
+                            <span class="text-[9px] px-2 py-0.5 bg-slate-100 rounded text-slate-500 font-medium">${ev.profissional}</span>
+                        </div>
+                        <p class="text-xs text-slate-600 leading-relaxed mt-2 bg-slate-50 p-2.5 rounded-xl border border-slate-100">${ev.texto}</p>
+                    </div>
+                `;
+            });
+        }
+
+        function saveEvolution() {
+            const txt = document.getElementById('evolution-text').value.trim();
+            if(!txt) return alert("Por favor, preencha o registro de evolução.");
+
+            const patient = STATE.patients.find(p => p.id === STATE.selectedPatientId);
+            const dateStr = new Date().toLocaleDateString('pt-BR');
+
+            patient.evolutions.unshift({
+                data: dateStr,
+                profissional: "Dr. Hélinton",
+                texto: txt
+            });
+
+            document.getElementById('evolution-text').value = '';
+            renderEvolutionsTimeline(patient.evolutions);
+        }
+
+        // GERAÇÃO E INTERATIVIDADE DO ODONTOGRAMA
+        function renderOdontogram(patient) {
+            const upperEl = document.getElementById('upper-arch');
+            const lowerEl = document.getElementById('lower-arch');
+            upperEl.innerHTML = '';
+            lowerEl.innerHTML = '';
+
+            const uppers = [18,17,16,15,14,13,12,11,21,22,23,24,25,26,27,28];
+            const lowers = [48,47,46,45,44,43,42,41,31,32,33,34,35,36,37,38];
+
+            const colors = {
+                SAUDAVEL: 'bg-emerald-500 border-emerald-600 text-white',
+                TRATAMENTO_REQUERIDO: 'bg-amber-500 border-amber-600 text-white',
+                TRATADO: 'bg-teal-500 border-teal-600 text-white',
+                AUSENTE: 'bg-slate-200 border-slate-300 text-slate-400'
+            };
+
+            uppers.forEach(t => {
+                const status = patient.teeth[t] || 'SAUDAVEL';
+                upperEl.innerHTML += `
+                    <button onclick="toggleToothStatus(${t})" class="p-2 border rounded-lg font-bold text-xs transition-all shadow-sm ${colors[status]} hover:opacity-85">
+                        <i class="fa-solid fa-tooth text-sm block mb-1"></i>
+                        <span>${t}</span>
+                    </button>
+                `;
+            });
+
+            lowers.forEach(t => {
+                const status = patient.teeth[t] || 'SAUDAVEL';
+                lowerEl.innerHTML += `
+                    <button onclick="toggleToothStatus(${t})" class="p-2 border rounded-lg font-bold text-xs transition-all shadow-sm ${colors[status]} hover:opacity-85">
+                        <span>${t}</span>
+                        <i class="fa-solid fa-tooth text-sm block mt-1"></i>
+                    </button>
+                `;
+            });
+        }
+
+        function toggleToothStatus(toothNum) {
+            const patient = STATE.patients.find(p => p.id === STATE.selectedPatientId);
+            const statusFlow = ['SAUDAVEL', 'TRATAMENTO_REQUERIDO', 'TRATADO', 'AUSENTE'];
+            const currentIdx = statusFlow.indexOf(patient.teeth[toothNum]);
+            const nextStatus = statusFlow[(currentIdx + 1) % statusFlow.length];
+
+            patient.teeth[toothNum] = nextStatus;
+            
+            // Gerar log automático de evolução devido a alteração clínica
+            const dateStr = new Date().toLocaleDateString('pt-BR');
+            const statusText = {
+                SAUDAVEL: 'Saudável / Sem Intercorrências',
+                TRATAMENTO_REQUERIDO: 'Necessitando de intervenção odontológica',
+                TRATADO: 'Tratamento executado e concluído',
+                AUSENTE: 'Elemento ausente'
+            };
+            
+            patient.evolutions.unshift({
+                data: dateStr,
+                profissional: "Sistema Log",
+                texto: `Odontograma atualizado: O elemento dentário ${toothNum} foi classificado como "${statusText[nextStatus]}".`
+            });
+
+            renderOdontogram(patient);
+            renderEvolutionsTimeline(patient.evolutions);
+        }
+
+        // AGENDAMENTOS E FORMULÁRIOS
+        function populateFormPatients() {
+            const select = document.getElementById('form-patient');
+            select.innerHTML = '';
+            STATE.patients.forEach(p => {
+                select.innerHTML += `<option value="${p.nome}">${p.nome}</option>`;
+            });
+        }
+
+        function openAppointmentModal() {
+            document.getElementById('appointment-modal').classList.remove('hidden');
+        }
+
+        function closeAppointmentModal() {
+            document.getElementById('appointment-modal').classList.add('hidden');
+        }
+
+        function submitAppointmentForm(event) {
+            event.preventDefault();
+            const patName = document.getElementById('form-patient').value;
+            const proc = document.getElementById('form-procedure').value;
+            const dayColId = document.getElementById('form-day').value;
+            const time = document.getElementById('form-time').value;
+
+            // Adiciona ao estado local de appointments
+            STATE.appointments.push({
+                id: Date.now(),
+                paciente: patName,
+                hora: time,
+                procedimento: proc,
+                status: "CONFIRMADO"
+            });
+
+            // Insere dinamicamente o card de consulta na coluna do dia correto
+            const targetCol = document.getElementById(dayColId);
+            const cleanProcName = proc.length > 15 ? proc.substring(0,15) + '...' : proc;
+            
+            // Criando elemento HTML para o novo agendamento na grade
+            const div = document.createElement('div');
+            div.className = "bg-teal-50 border border-teal-200 text-teal-800 p-2 rounded-lg text-xs leading-snug";
+            div.innerHTML = `<strong class="block">${patName}</strong> ${cleanProcName} (${time})`;
+            
+            // Substitui o primeiro "Vazio" que encontrar na coluna
+            const emptySlot = targetCol.querySelector('.border-dashed');
+            if(emptySlot) {
+                targetCol.replaceChild(div, emptySlot);
+            } else {
+                targetCol.appendChild(div);
+            }
+
+            // Recalcula contadores do Dashboard
+            renderDashboardAppts();
+            closeAppointmentModal();
+            alert(`Consulta agendada com sucesso para ${patName} na ${document.getElementById('form-day').options[document.getElementById('form-day').selectedIndex].text} às ${time}!`);
+        }
+
+        function addMockTransaction(tipo) {
+            const val = parseFloat(prompt(`Digite o valor da ${tipo}:`));
+            if (isNaN(val) || val <= 0) return alert("Valor inválido.");
+
+            const desc = prompt("Descrição da transação:");
+            if (!desc) return alert("A descrição é obrigatória.");
+
+            const dateStr = new Date().toLocaleDateString('pt-BR');
+            
+            STATE.financialLedger.unshift({
+                data: dateStr,
+                descricao: desc,
+                categoria: tipo === 'receita' ? 'Procedimento Clínico' : 'Administrativo',
+                tipo: tipo.toUpperCase(),
+                valor: val
+            });
+
+            renderFinancialLedger();
+        }
+
+        // Executar inicializações ao carregar
+        window.onload = initApp;
+    </script>
+</body>
+</html>
